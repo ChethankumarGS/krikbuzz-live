@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 
-import { migrate } from './db.js';
+import { migrate, query } from './db.js';
 import { seedAdmin } from './auth.js';
 import { DEMO_MATCH_ID, ensureMatch } from './matchService.js';
 import { createHub } from './hub.js';
@@ -25,7 +25,20 @@ export function createApp() {
   app.use(express.json({ limit: '32kb' }));
   app.use(express.static(publicDir, { maxAge: '5m' }));
 
+  // Health stays exactly {"status":"ok"} because the brief's tests read it.
+  // /api/warmup is what a keep-alive pinger hits: it also runs a query, so the
+  // database pool is warm before a real fan arrives.
   app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
+
+  app.get('/api/warmup', async (req, res) => {
+    const started = Date.now();
+    try {
+      await query('SELECT 1');
+      res.json({ status: 'ok', db: 'ok', ms: Date.now() - started });
+    } catch (err) {
+      res.status(503).json({ status: 'degraded', db: 'error', error: err.message });
+    }
+  });
 
   app.use('/api/auth', authRouter);
   app.use('/api/matches', matchesRouter);
