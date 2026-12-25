@@ -28,7 +28,7 @@ cp .env.example .env      # then fill in DATABASE_URL and JWT_SECRET
 npm start                 # http://localhost:3000
 ```
 
-The schema creates itself on boot. Any Postgres works (local, Neon, Supabase). Without `GEMINI_API_KEY` the app still runs: commentary falls back to templates and "Ask the match" answers from the scorecard.
+The schema creates itself on boot. Pushing to `main` does not deploy by itself on this Render service: trigger a deploy from the Render dashboard (Manual Deploy -> Deploy latest commit) or sync the blueprint. Any Postgres works (local, Neon, Supabase). Without `GEMINI_API_KEY` the app still runs: commentary falls back to templates and "Ask the match" answers from the scorecard.
 
 ```bash
 npm test                  # unit tests: scoring, buckets, moderation floor, answer rules
