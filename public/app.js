@@ -86,23 +86,13 @@ function addBall(ball) {
   state.lastSeq = Math.max(state.lastSeq, ball.seq);
   if (ball.next) state.next = ball.next;
 
-  // A new innings gets its own divider so 5.6 of one innings is never read as
-  // the same over as 5.6 of another.
-  if (state.feedInnings !== ball.innings) {
-    const divider = document.createElement('li');
-    divider.className = 'divider';
-    divider.textContent = `Innings ${ball.innings}`;
-    $('feed').prepend(divider);
-    state.feedInnings = ball.innings;
-  }
-
   const li = document.createElement('li');
   li.className = 'new';
   li.dataset.seq = ball.seq;
 
   const over = document.createElement('span');
   over.className = 'over';
-  over.textContent = `${ball.over_no}.${ball.ball_in_over}`;
+  over.textContent = `${ball.innings}.${ball.over_no}.${ball.ball_in_over}`;
   over.title = `innings ${ball.innings}, over ${ball.over_no}, ball ${ball.ball_in_over}`;
 
   const pill = document.createElement('span');

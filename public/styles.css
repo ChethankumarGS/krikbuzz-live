@@ -114,7 +114,7 @@ main {
 .feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 380px; overflow-y: auto; }
 .feed li {
   display: grid;
-  grid-template-columns: 56px 34px 1fr;
+  grid-template-columns: 68px 34px 1fr;
   gap: 10px;
   align-items: start;
   padding: 8px;
