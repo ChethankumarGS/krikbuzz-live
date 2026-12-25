@@ -52,6 +52,20 @@ async function gemini({ system, prompt, maxTokens = 120, temperature = 0.6, time
 
 // ---------------------------------------------------------------- commentary
 
+// A line is only kept if it does not claim an event the ball data does not
+// have. The model does embellish: in testing it called legal deliveries wides.
+const CLAIMS = [
+  { pattern: /\bwide\b/i, ok: (ball) => ball.extra === 'wd' },
+  { pattern: /no[\s-]?ball/i, ok: (ball) => ball.extra === 'nb' },
+  { pattern: /\b(wicket|out|bowled|caught|lbw|stumped|run out)\b/i, ok: (ball) => Boolean(ball.is_wicket) },
+  { pattern: /\bsix\b/i, ok: (ball) => ball.runs === 6 && !ball.extra },
+  { pattern: /\bfour\b/i, ok: (ball) => ball.runs === 4 && !ball.extra },
+];
+
+export function lineMatchesBall(line, ball) {
+  return CLAIMS.every((claim) => !claim.pattern.test(line) || claim.ok(ball));
+}
+
 const COMMENTARY_SYSTEM =
   'You are a cricket commentator. You get exactly one delivery of data and nothing else. ' +
   'Reply with one short spoken-style line, maximum 18 words, no emoji, no hashtags. ' +
@@ -151,7 +165,8 @@ async function writeCommentaryBatch(balls) {
     return balls.map((ball, index) => {
       const match = parsed.find((row) => Number(row.seq) === Number(ball.seq)) || parsed[index];
       const line = match && typeof match.line === 'string' ? match.line.trim() : '';
-      return line || templateCommentary(ball);
+      if (!line || !lineMatchesBall(line, ball)) return templateCommentary(ball);
+      return line;
     });
   } catch {
     // Model returned prose instead of JSON: fall back to templates for this batch.

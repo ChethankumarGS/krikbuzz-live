@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { answerFromFacts, localModeration, NOT_IN_DATA, templateCommentary } from '../src/ai.js';
+import { answerFromFacts, lineMatchesBall, localModeration, NOT_IN_DATA, templateCommentary } from '../src/ai.js';
 import { isValidBucket } from '../src/scoring.js';
 
 test('the local moderation floor blocks obvious abuse', () => {
@@ -52,4 +52,13 @@ test('common questions are answered from the scorecard, not a model', () => {
 test('a question the data cannot answer is not guessed at', () => {
   assert.equal(answerFromFacts('what did the coach say at lunch?', facts), null);
   assert.match(NOT_IN_DATA, /can only answer/);
+});
+
+test('a commentary line that claims an event the ball does not have is rejected', () => {
+  const legal = { seq: 1, runs: 1, extra: null, is_wicket: false, batsman: 'Arjun Rao', bowler: 'Neel Kulkarni' };
+  assert.equal(lineMatchesBall('Arjun Rao nudges a single into the leg side.', legal), true);
+  assert.equal(lineMatchesBall('Neel Kulkarni strays down the leg side, signaled as a wide.', legal), false);
+  assert.equal(lineMatchesBall('Wicket! Arjun Rao is bowled.', legal), false);
+  assert.equal(lineMatchesBall('Six! Arjun Rao launches it over the ropes.', legal), false);
+  assert.equal(lineMatchesBall('Arjun Rao is bowled, big wicket.', { ...legal, is_wicket: true }), true);
 });
