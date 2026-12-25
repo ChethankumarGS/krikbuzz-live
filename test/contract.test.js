@@ -205,3 +205,32 @@ test('simulate is admin only', async () => {
   assert.equal(asAdmin.status, 201);
   assert.equal(asAdmin.data.simulated, 2);
 });
+
+test('scoreboard, newest ball and the prediction target agree', async () => {
+  const { status, data } = await call('/api/matches/demo');
+  assert.equal(status, 200);
+
+  const sb = data.scoreboard;
+  const newest = data.recent_balls[data.recent_balls.length - 1];
+  assert.ok(newest, 'there must be at least one ball');
+
+  // The header is the last stored ball, not a separate tally.
+  assert.equal(sb.last_seq, newest.seq, 'scoreboard last_seq must equal the newest ball seq');
+  assert.equal(sb.innings, newest.innings, 'scoreboard innings must equal the newest ball innings');
+  assert.equal(sb.overs, `${newest.over_no - 1}.${newest.ball_in_over}`, 'overs must read as the newest ball over.ball');
+
+  // The prediction target must be the over that has not started yet.
+  const next = data.next_ball;
+  assert.ok(next && next.predictable, 'server must expose the position and the open over');
+  if (next.ball === 1) {
+    assert.deepEqual(next.predictable, { innings: next.innings, over: next.over });
+  } else if (next.over < 5) {
+    assert.deepEqual(next.predictable, { innings: next.innings, over: next.over + 1 });
+  } else {
+    assert.deepEqual(next.predictable, { innings: next.innings + 1, over: 1 });
+  }
+
+  // The feed is strictly oldest-first by seq, with no duplicates.
+  const seqs = data.recent_balls.map((b) => b.seq);
+  for (let i = 1; i < seqs.length; i += 1) assert.ok(seqs[i] > seqs[i - 1], 'recent balls must ascend by seq');
+});

@@ -29,13 +29,14 @@
         <dl class="meta">
           <div><dt>Run rate</dt><dd id="rr">-</dd></div>
           <div><dt>Innings</dt><dd id="inn">-</dd></div>
-          <div><dt>Next over</dt><dd id="next-over">-</dd></div>
+          <div><dt>Now bowling</dt><dd id="next-over">-</dd></div>
         </dl>
         <p id="score-empty" class="empty">Waiting for the first ball...</p>
       </section>
 
       <section class="card" aria-labelledby="pred-heading">
         <h2 id="pred-heading">Predict the next over</h2>
+        <p class="muted small" id="pred-current">-</p>
         <p class="muted" id="pred-hint">How many runs will the next over score? Locked when it starts.</p>
         <div class="buckets" role="group" aria-label="Runs bucket">
           <button type="button" data-bucket="0-5">0-5</button>

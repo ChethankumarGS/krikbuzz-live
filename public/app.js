@@ -62,11 +62,13 @@ function targetOver() {
 
 function renderNext() {
   if (!state.next) return;
-  $('next-over').textContent = `Innings ${state.next.innings}, over ${state.next.over}`;
+  const now = state.next;
+  $('next-over').textContent = `${now.innings}.${now.over}.${now.ball}`;
   const target = targetOver();
-  if (target) {
-    $('pred-hint').textContent = `How many runs will innings ${target.innings}, over ${target.over} score? Locked when it starts.`;
-  }
+  if (!target) return;
+  const sameInnings = target.innings === now.innings;
+  $('pred-current').textContent = `On the field: innings ${now.innings}, over ${now.over}, ball ${now.ball}. Predicting: innings ${target.innings}, over ${target.over}${sameInnings ? '' : ' (next innings)'}.`;
+  $('pred-hint').textContent = `How many runs will innings ${target.innings}, over ${target.over} score? Locked when it starts.`;
 }
 
 // ---------------------------------------------------------------- ball feed
@@ -84,6 +86,16 @@ function addBall(ball) {
   state.lastSeq = Math.max(state.lastSeq, ball.seq);
   if (ball.next) state.next = ball.next;
 
+  // A new innings gets its own divider so 5.6 of one innings is never read as
+  // the same over as 5.6 of another.
+  if (state.feedInnings !== ball.innings) {
+    const divider = document.createElement('li');
+    divider.className = 'divider';
+    divider.textContent = `Innings ${ball.innings}`;
+    $('feed').prepend(divider);
+    state.feedInnings = ball.innings;
+  }
+
   const li = document.createElement('li');
   li.className = 'new';
   li.dataset.seq = ball.seq;
@@ -91,6 +103,7 @@ function addBall(ball) {
   const over = document.createElement('span');
   over.className = 'over';
   over.textContent = `${ball.over_no}.${ball.ball_in_over}`;
+  over.title = `innings ${ball.innings}, over ${ball.over_no}, ball ${ball.ball_in_over}`;
 
   const pill = document.createElement('span');
   pill.className = 'pill';

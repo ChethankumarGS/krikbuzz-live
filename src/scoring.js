@@ -3,6 +3,16 @@
 // without a server. See ARCHITECTURE.md ("Scoreboard").
 
 export const BUCKETS = ['0-5', '6-10', '11+'];
+export const OVERS_PER_INNINGS = 5;
+
+// The over a fan can still predict: the one that has not started. While an over
+// is in progress that is the following over; after the last over of an innings
+// it is the first over of the next innings.
+export function predictableOver(position) {
+  if (position.ball_in_over === 1) return { innings: position.innings, over: position.over_no };
+  if (position.over_no < OVERS_PER_INNINGS) return { innings: position.innings, over: position.over_no + 1 };
+  return { innings: position.innings + 1, over: 1 };
+}
 
 // A prediction is a guess at how many runs the next over will produce.
 export function bucketForRuns(runs) {

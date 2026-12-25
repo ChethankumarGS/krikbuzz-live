@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
 import { query, pool } from './db.js';
-import { applyBall, emptyScoreboard, isLegalBall, scorePrediction } from './scoring.js';
+import { OVERS_PER_INNINGS, applyBall, emptyScoreboard, isLegalBall, predictableOver, scorePrediction } from './scoring.js';
 import { templateCommentary } from './ai.js';
 
 // Anything that changes a match emits here; the WebSocket hub and the AI
@@ -9,7 +9,7 @@ import { templateCommentary } from './ai.js';
 export const matchEvents = new EventEmitter();
 
 export const DEMO_MATCH_ID = 'demo';
-export const OVERS_PER_INNINGS = 5;
+export { OVERS_PER_INNINGS, predictableOver };
 
 const stateCache = new Map();
 const matchLocks = new Map();
@@ -47,15 +47,6 @@ export async function getState(matchId) {
   };
   stateCache.set(matchId, state);
   return state;
-}
-
-// The over a fan can still predict: the one about to start. While an over is
-// in progress the next one is open; after the last over of an innings the next
-// innings' first over is open.
-export function predictableOver(position) {
-  if (position.ball_in_over === 1) return { innings: position.innings, over: position.over_no };
-  if (position.over_no < OVERS_PER_INNINGS) return { innings: position.innings, over: position.over_no + 1 };
-  return { innings: position.innings + 1, over: 1 };
 }
 
 export async function getScoreboard(matchId) {

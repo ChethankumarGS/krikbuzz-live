@@ -2,12 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  OVERS_PER_INNINGS,
   applyBall,
   bucketForRuns,
   computeScoreboard,
   emptyScoreboard,
   formatOvers,
   isLegalBall,
+  predictableOver,
   runRate,
   scorePrediction,
 } from '../src/scoring.js';
@@ -91,4 +93,13 @@ test('a new innings starts a fresh scoreline but keeps the history', () => {
   assert.equal(sb.runs, 6);
   assert.equal(sb.innings_list.length, 2);
   assert.equal(sb.innings_list[0].runs, 4);
+});
+
+test('the predictable over is the one that has not started', () => {
+  // First ball of an over is still to come: that over is open.
+  assert.deepEqual(predictableOver({ innings: 3, over_no: 2, ball_in_over: 1 }), { innings: 3, over: 2 });
+  // Mid-over: the next over is the open one.
+  assert.deepEqual(predictableOver({ innings: 3, over_no: 2, ball_in_over: 4 }), { innings: 3, over: 3 });
+  // Last over of an innings in progress: the next innings' first over is open.
+  assert.deepEqual(predictableOver({ innings: 3, over_no: OVERS_PER_INNINGS, ball_in_over: 6 }), { innings: 4, over: 1 });
 });
