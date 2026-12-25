@@ -1,0 +1,24 @@
+# Render's free web service sleeps after 15 minutes without a request, and a
+# sleeping instance would break the live link for anyone who opens it. This
+# pings the health endpoint every 5 minutes to keep it awake.
+name: keep-alive
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping /api/health
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 https://krikbuzz-live.onrender.com/api/health)
+            echo "attempt $i: HTTP $code"
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 20
+          done
+          echo "health check did not return 200"
+          exit 1
