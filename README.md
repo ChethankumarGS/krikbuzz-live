@@ -28,6 +28,15 @@ cp .env.example .env      # then fill in DATABASE_URL and JWT_SECRET
 npm start                 # http://localhost:3000
 ```
 
+### Uptime
+
+Render's free instance sleeps after 15 minutes without a request, and a cold hit can return a 502 for up to a minute. Two things are in place:
+
+- `GET /api/warmup` runs a `SELECT 1` and returns `{"status":"ok","db":"ok","ms":n}`, so whatever pings it also warms the database pool. `/api/health` stays a plain `{"status":"ok"}` because the brief's tests read it.
+- `.github/workflows/keepalive.yml` pings `/api/warmup` every 5 minutes.
+
+Honest status: the GitHub schedule had **not fired at all** on the first day (Actions enabled, workflow listed, zero runs), so GitHub cron is not something to rely on here. Until an external pinger is attached, expect a cold start after 15 quiet minutes. A paid instance removes the problem; a free external monitor (UptimeRobot or cron-job.org, 5-minute interval, pointed at `/api/warmup`) is the free fix.
+
 The schema creates itself on boot. Pushing to `main` does not deploy by itself on this Render service: trigger a deploy from the Render dashboard (Manual Deploy -> Deploy latest commit) or sync the blueprint. Any Postgres works (local, Neon, Supabase). Without `GEMINI_API_KEY` the app still runs: commentary falls back to templates and "Ask the match" answers from the scorecard.
 
 ```bash
