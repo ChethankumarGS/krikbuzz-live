@@ -2,7 +2,7 @@
 
 A live cricket match centre: a ball-by-ball scoreboard that updates over WebSockets, over predictions with a live leaderboard, fan chat with rate limiting and moderation, and AI commentary plus an "Ask the match" box that only answers from stored data.
 
-Live link: **https://krikbuzz-live.onrender.com** (a demo match called `demo` bowls a ball every 2 seconds and never stops, so there is always something live)
+Live link: being finished on Render (service `krikbuzz-live`, Singapore, free plan). A demo match called `demo` bowls a ball every 2 seconds and never stops, so there is always something live.
 
 ## What it does
 
@@ -33,7 +33,7 @@ The schema creates itself on boot. Any Postgres works (local, Neon, Supabase). W
 ```bash
 npm test                  # unit tests: scoring, buckets, moderation floor, answer rules
 npm run test:contract     # integration tests against BASE_URL (default http://localhost:3000)
-BASE_URL=https://krikbuzz-live.onrender.com npm run test:contract
+BASE_URL=<live url> npm run test:contract
 ```
 
 ## API
