@@ -17,10 +17,17 @@ matchesRouter.get('/:id', async (req, res, next) => {
   try {
     const match = await getMatch(req.params.id);
     if (!match) return res.status(404).json({ error: 'Match not found' });
-    const [recent, state] = await Promise.all([getRecentBalls(req.params.id, 12), getState(req.params.id)]);
+
+    // Read the position once and take the scoreboard from that same row, then
+    // drop any ball newer than it. Otherwise a ball landing between two queries
+    // makes the header and the newest ball disagree in one response.
+    const state = await getState(req.params.id);
+    const scoreboard = state ? state.scoreboard : match.scoreboard;
+    const recent = (await getRecentBalls(req.params.id, 12)).filter((ball) => ball.seq <= scoreboard.last_seq);
+
     return res.json({
       match: { id: match.id, title: match.title, status: match.status },
-      scoreboard: match.scoreboard,
+      scoreboard,
       next_ball: state
         ? { innings: state.innings, over: state.over_no, ball: state.ball_in_over, predictable: predictableOver(state) }
         : null,
