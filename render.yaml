@@ -1,0 +1,30 @@
+# Render blueprint: one free web service. Secrets are not in the repo, so
+# Render asks for DATABASE_URL and GEMINI_API_KEY when the blueprint is applied.
+services:
+  - type: web
+    name: krikbuzz-live
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: ADMIN_EMAIL
+        value: admin@krikbuzz.local
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: BALL_INTERVAL_MS
+        value: "2000"
