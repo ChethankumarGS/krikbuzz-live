@@ -224,9 +224,10 @@ function renderAuth() {
   $('auth-who').textContent = signedIn
     ? `Signed in as ${state.user.name} (${state.user.role}).`
     : 'You are browsing as a guest.';
-  $('logout-btn').hidden = !signedIn;
+  $('logout-row').hidden = !signedIn;
   $('signup-btn').hidden = signedIn;
   $('auth-form').hidden = signedIn;
+  $('auth-heading').textContent = signedIn ? 'You are signed in' : 'Sign in to predict and chat';
 }
 
 async function submitAuth(mode) {
