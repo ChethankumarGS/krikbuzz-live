@@ -2,7 +2,7 @@
 
 A live cricket match centre: a ball-by-ball scoreboard that updates over WebSockets, over predictions with a live leaderboard, fan chat with rate limiting and moderation, and AI commentary plus an "Ask the match" box that only answers from stored data.
 
-Live link: being finished on Render (service `krikbuzz-live`, Singapore, free plan). A demo match called `demo` bowls a ball every 2 seconds and never stops, so there is always something live.
+Live link: **https://krikbuzz-live-jnnp.onrender.com** - a demo match called `demo` bowls a ball every 2 seconds and never stops, so there is always something live.
 
 ## What it does
 
@@ -33,7 +33,7 @@ The schema creates itself on boot. Any Postgres works (local, Neon, Supabase). W
 ```bash
 npm test                  # unit tests: scoring, buckets, moderation floor, answer rules
 npm run test:contract     # integration tests against BASE_URL (default http://localhost:3000)
-BASE_URL=<live url> npm run test:contract
+BASE_URL=https://krikbuzz-live-jnnp.onrender.com npm run test:contract
 ```
 
 ## API
@@ -75,9 +75,16 @@ Socket messages: `hello` (scoreboard + next ball), `ball` (one delivery), `comme
 Run on 25 Dec 2026 against the local server, then again against the live link before submitting.
 
 ```
-npm test            12 tests, 12 pass   (scoring, buckets, folding vs rebuild, moderation floor, answer rules)
-npm run test:contract  9 tests, 9 pass  (health, signup/login, matches, ball feed, live socket ball,
-                                         reconnect replay order, prediction locking, chat 429/422, ask, admin-only simulate)
+npm test                12 tests, 12 pass  (scoring, buckets, folding vs rebuild, moderation floor, answer rules)
+npm run test:contract   9 tests, 9 pass    (health, signup/login, matches, ball feed, live socket ball,
+                                            reconnect replay order, prediction locking, chat 429/422, ask, admin-only simulate)
+```
+
+Run again on 25 Dec against the deployed link:
+
+```
+BASE_URL=https://krikbuzz-live-jnnp.onrender.com npm run test:contract
+# tests 9  pass 9  fail 0
 ```
 
 A 50-socket fan-out check was run against the live link before submission; every ball reached every socket well inside a second.

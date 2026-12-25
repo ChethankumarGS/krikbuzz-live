@@ -37,3 +37,7 @@ A local blocklist gives an instant, deterministic 422 for obvious abuse, which i
 ### 25 Dec - Hosting: Render free + Neon, with a keep-alive
 
 The live link has to work without me until 31 Jan, so it needs a host that keeps a WebSocket server and a real database running for free. Render's free web service supports long-lived sockets but sleeps after 15 minutes idle, and its free Postgres expires after 30 days, so: Render for the app, Neon's free Postgres for the data, and a scheduled GitHub Action that pings `/api/health` every 5 minutes to keep the instance warm. A paid instance would remove the cold-start risk; that is the trade-off I would call out rather than hide.
+
+### 25 Dec - The plain `krikbuzz-live.onrender.com` is somebody else's app
+
+Render subdomains are global, so the service named `krikbuzz-live` got `krikbuzz-live-jnnp.onrender.com`; the unsuffixed host already belongs to a different account and serves a different cricket app with a different API shape. Both the README and the keep-alive workflow use the suffixed host on purpose. If the URL is ever changed, check that `/api/matches` returns `{"matches":[{"id":"demo",...}]}` and not someone else's data before publishing it.
