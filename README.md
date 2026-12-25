@@ -96,12 +96,16 @@ A 50-socket fan-out check was run against the live link before submission; every
 
 ## AI usage log
 
-I used AI tools while building this. This is what they did and what I did:
+I used AI tools while building this, and the product calls Gemini at runtime. Both are listed here.
 
-- **Scaffolding and boilerplate.** Route files, the SQL schema and the CSS were drafted with AI help and then read and edited by me. I rewrote the scoreboard folding, the reconnect replay and the commentary batching by hand after they were wrong the first time.
-- **Where AI is in the product.** Three features call Gemini at runtime: ball commentary, chat moderation and open-ended "Ask the match" questions. Common questions are answered from SQL without the model at all.
-- **What I checked myself.** Every contract test in `test/contract.test.js` was run against the live link; the scoring maths has unit tests that compare an incremental fold against a full rebuild; I clicked through the mobile UI on my phone.
-- **What I would not ship blind.** The numeric guard in `src/ai.js` exists because the model did invent a run count in early testing; answers with numbers that are not in the facts are thrown away and replaced with a refusal.
+**In the product (runtime):**
+- **Ball commentary.** After a ball is broadcast, a worker batches up to 3 deliveries and asks Gemini for one line each, as JSON. Lines are only kept if they do not claim an event the ball data lacks: a line that says wide, no-ball, wicket, four or six when the delivery has none of those is thrown away (`lineMatchesBall` in `src/ai.js`). This exists because the model called legal deliveries wides on the live link.
+- **Chat moderation.** A local blocklist runs first and returns 422 immediately. Anything that gets past it goes to Gemini for a SAFE/ABUSE verdict; if the model is slow or down the message is allowed, so an outage never blocks fans.
+- **Ask the match.** Score, run rate, top scorer, most wickets, last ball, leaderboard and who-is-ahead are answered from SQL with no model. Open questions go to Gemini with a facts object built from the database, and an answer containing any number that is not in those facts is discarded and replaced with a refusal.
+
+**Where the template floor kicks in:** no `GEMINI_API_KEY`, a rate-limit response, a timeout (5-8s), or a reply that is not valid JSON. The ball still goes out with its template line, so the feed is never blocked and never silent. On the live demo roughly two thirds of balls end up with a model line and the rest keep the template, because the free tier's requests-per-minute limit does not cover a ball every two seconds.
+
+**In the build (my use of AI tools):** scaffolding for the route files, the SQL schema and the CSS was drafted with AI help and then read and edited by me. The scoreboard fold, the buffered reconnect replay, the commentary batching and the two guards above were written by hand after the generated versions were wrong. Every contract test in `test/contract.test.js` was run against the live link; the scoring maths has unit tests that compare an incremental fold against a full rebuild; the mobile UI was checked in a 390px viewport in a real browser.
 
 ## What I would do next
 
