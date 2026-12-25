@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Krikbuzz Live - a live cricket match centre</title>
+    <meta name="description" content="A live cricket match centre: ball-by-ball scores over WebSockets, over predictions, fan chat and AI commentary." />
+    <meta name="theme-color" content="#0b1220" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#127951;</text></svg>" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the match</a>
+
+    <header class="topbar">
+      <p class="brand">Krikbuzz <span>Live</span></p>
+      <p class="conn" id="conn" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span><span id="conn-text">connecting</span>
+      </p>
+    </header>
+
+    <main id="main">
+      <section class="card score" aria-labelledby="score-heading">
+        <h1 id="score-heading">India vs Australia <span class="badge">demo</span></h1>
+        <p class="scoreline">
+          <span id="runs" class="runs">-</span>
+          <span id="overs" class="overs">-</span>
+        </p>
+        <dl class="meta">
+          <div><dt>Run rate</dt><dd id="rr">-</dd></div>
+          <div><dt>Innings</dt><dd id="inn">-</dd></div>
+          <div><dt>Next over</dt><dd id="next-over">-</dd></div>
+        </dl>
+        <p id="score-empty" class="empty">Waiting for the first ball...</p>
+      </section>
+
+      <section class="card" aria-labelledby="pred-heading">
+        <h2 id="pred-heading">Predict the next over</h2>
+        <p class="muted" id="pred-hint">How many runs will the next over score? Locked when it starts.</p>
+        <div class="buckets" role="group" aria-label="Runs bucket">
+          <button type="button" data-bucket="0-5">0-5</button>
+          <button type="button" data-bucket="6-10">6-10</button>
+          <button type="button" data-bucket="11+">11+</button>
+        </div>
+        <p class="note" id="pred-msg" role="status" aria-live="polite"></p>
+        <p class="muted small">10 points for the exact bucket, 3 for the one next to it.</p>
+      </section>
+
+      <section class="card" aria-labelledby="feed-heading">
+        <h2 id="feed-heading">Ball by ball</h2>
+        <ol id="feed" class="feed" aria-live="polite" aria-relevant="additions"></ol>
+        <p id="feed-empty" class="empty">No balls yet. The first one lands in a moment.</p>
+      </section>
+
+      <section class="card" aria-labelledby="lb-heading">
+        <h2 id="lb-heading">Prediction leaderboard</h2>
+        <ol id="lb" class="leaderboard"></ol>
+        <p id="lb-empty" class="empty">No points scored yet.</p>
+      </section>
+
+      <section class="card" aria-labelledby="chat-heading">
+        <h2 id="chat-heading">Fan chat</h2>
+        <ul id="chat" class="chat" aria-live="polite"></ul>
+        <form id="chat-form" class="row" novalidate>
+          <label class="sr-only" for="chat-input">Your message</label>
+          <input id="chat-input" name="message" maxlength="280" placeholder="Say something about the match" autocomplete="off" />
+          <button type="submit">Send</button>
+        </form>
+        <p class="note" id="chat-msg" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card" aria-labelledby="ask-heading">
+        <h2 id="ask-heading">Ask the match</h2>
+        <form id="ask-form" class="row" novalidate>
+          <label class="sr-only" for="ask-input">Your question</label>
+          <input id="ask-input" name="question" placeholder="Who is the top scorer?" autocomplete="off" />
+          <button type="submit">Ask</button>
+        </form>
+        <p class="answer" id="ask-answer" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card auth" id="auth-card" aria-labelledby="auth-heading">
+        <h2 id="auth-heading">Sign in to predict and chat</h2>
+        <p class="muted small" id="auth-who">You are browsing as a guest.</p>
+        <form id="auth-form" class="stack">
+          <label for="auth-name">Name <span class="muted small">(sign up only)</span></label>
+          <input id="auth-name" name="name" autocomplete="name" placeholder="Your name" />
+          <label for="auth-email">Email</label>
+          <input id="auth-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" />
+          <label for="auth-password">Password</label>
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="At least 6 characters" />
+          <div class="row">
+            <button type="submit" data-mode="login">Log in</button>
+            <button type="button" class="secondary" id="signup-btn">Sign up</button>
+            <button type="button" class="ghost" id="logout-btn" hidden>Log out</button>
+          </div>
+        </form>
+        <p class="note" id="auth-msg" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Demo match <code>demo</code> bowls a ball every couple of seconds and never stops, so there is always something live.</p>
+      <p><a href="/api/matches">/api/matches</a> &middot; <a href="/api/health">/api/health</a></p>
+    </footer>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
