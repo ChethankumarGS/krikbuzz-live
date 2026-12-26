@@ -62,6 +62,8 @@ BASE_URL=https://krikbuzz-live-jnnp.onrender.com npm run test:contract
 | POST | `/api/matches/:id/ask` | `{question}` -> `{answer}` |
 | POST | `/api/matches/:id/simulate` | `{count}` (admin only) |
 
+`innings` is a monotonic innings index that keeps counting across matches, which is what predictions are keyed on. A match is two innings, and the scoreboard resets the batting and bowling figures when a new match starts, so the page shows the innings inside the current match: `((innings - 1) % 2) + 1`.
+
 Socket messages: `hello` (scoreboard + next ball), `ball` (one delivery), `commentary` (the AI line for a seq), `chat`, `over` (an over was settled), `ready` (replay finished).
 
 ## Feature status

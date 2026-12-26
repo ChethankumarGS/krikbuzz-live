@@ -42,6 +42,13 @@ function note(el, text, isError = false) {
   el.classList.toggle('error', Boolean(isError));
 }
 
+// The demo engine runs forever, so `innings` in the API is a monotonic innings
+// index that keeps counting across matches (predictions are keyed on it). The
+// page shows where we are inside the current match instead: a match is two
+// innings, so innings 968 reads as innings 2 of that match.
+const INNINGS_PER_MATCH = 2;
+const inn = (n) => ((n - 1) % INNINGS_PER_MATCH) + 1;
+
 // ------------------------------------------------------------------ scoreboard
 
 function renderScoreboard(sb) {
@@ -49,7 +56,7 @@ function renderScoreboard(sb) {
   $('runs').textContent = `${sb.runs}/${sb.wickets}`;
   $('overs').textContent = `(${sb.overs} ov)`;
   $('rr').textContent = sb.run_rate.toFixed(2);
-  $('inn').textContent = `Innings ${sb.innings}`;
+  $('inn').textContent = `Innings ${inn(sb.innings)}`;
   $('score-empty').hidden = sb.legal_balls > 0;
 }
 
@@ -63,12 +70,12 @@ function targetOver() {
 function renderNext() {
   if (!state.next) return;
   const now = state.next;
-  $('next-over').textContent = `${now.innings}.${now.over}.${now.ball}`;
+  $('next-over').textContent = `${inn(now.innings)}.${now.over}.${now.ball}`;
   const target = targetOver();
   if (!target) return;
   const sameInnings = target.innings === now.innings;
-  $('pred-current').textContent = `On the field: innings ${now.innings}, over ${now.over}, ball ${now.ball}. Predicting: innings ${target.innings}, over ${target.over}${sameInnings ? '' : ' (next innings)'}.`;
-  $('pred-hint').textContent = `How many runs will innings ${target.innings}, over ${target.over} score? Locked when it starts.`;
+  $('pred-current').textContent = `On the field: innings ${inn(now.innings)}, over ${now.over}, ball ${now.ball}. Predicting: innings ${inn(target.innings)}, over ${target.over}${sameInnings ? '' : ' (next innings)'}.`;
+  $('pred-hint').textContent = `How many runs will innings ${inn(target.innings)}, over ${target.over} score? Locked when it starts.`;
 }
 
 // ---------------------------------------------------------------- ball feed
@@ -92,8 +99,8 @@ function addBall(ball) {
 
   const over = document.createElement('span');
   over.className = 'over';
-  over.textContent = `${ball.innings}.${ball.over_no}.${ball.ball_in_over}`;
-  over.title = `innings ${ball.innings}, over ${ball.over_no}, ball ${ball.ball_in_over}`;
+  over.textContent = `${inn(ball.innings)}.${ball.over_no}.${ball.ball_in_over}`;
+  over.title = `innings ${inn(ball.innings)}, over ${ball.over_no}, ball ${ball.ball_in_over}`;
 
   const pill = document.createElement('span');
   pill.className = 'pill';
@@ -280,7 +287,7 @@ async function predict(bucket) {
       body: { innings: target.innings, over: target.over, bucket },
     });
     document.querySelectorAll('.buckets button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.bucket === bucket)));
-    note($('pred-msg'), `Locked in: ${bucket} runs for innings ${target.innings}, over ${target.over}.`);
+    note($('pred-msg'), `Locked in: ${bucket} runs for innings ${inn(target.innings)}, over ${target.over}.`);
   } catch (err) {
     note($('pred-msg'), err.message, true);
   }
