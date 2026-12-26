@@ -217,7 +217,11 @@ test('scoreboard, newest ball and the prediction target agree', async () => {
   // The header is the last stored ball, not a separate tally.
   assert.equal(sb.last_seq, newest.seq, 'scoreboard last_seq must equal the newest ball seq');
   assert.equal(sb.innings, newest.innings, 'scoreboard innings must equal the newest ball innings');
-  assert.equal(sb.overs, `${newest.over_no - 1}.${newest.ball_in_over}`, 'overs must read as the newest ball over.ball');
+  // Overs count legal deliveries, so a wide or no-ball does not move them.
+  const newestLegal = [...data.recent_balls].reverse().find((b) => !b.extra);
+  if (newestLegal) {
+    assert.equal(sb.overs, `${newestLegal.over_no - 1}.${newestLegal.ball_in_over}`, 'overs must read as the newest legal ball over.ball');
+  }
 
   // The prediction target must be the over that has not started yet.
   const next = data.next_ball;
