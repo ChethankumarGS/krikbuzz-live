@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  INNINGS_PER_MATCH,
   OVERS_PER_INNINGS,
   applyBall,
   bucketForRuns,
@@ -9,6 +10,7 @@ import {
   emptyScoreboard,
   formatOvers,
   isLegalBall,
+  matchCycle,
   predictableOver,
   runRate,
   scorePrediction,
@@ -102,4 +104,22 @@ test('the predictable over is the one that has not started', () => {
   assert.deepEqual(predictableOver({ innings: 3, over_no: 2, ball_in_over: 4 }), { innings: 3, over: 3 });
   // Last over of an innings in progress: the next innings' first over is open.
   assert.deepEqual(predictableOver({ innings: 3, over_no: OVERS_PER_INNINGS, ball_in_over: 6 }), { innings: 4, over: 1 });
+});
+
+test('batting figures reset when a new match starts', () => {
+  assert.equal(INNINGS_PER_MATCH, 2);
+  assert.equal(matchCycle(1), 1);
+  assert.equal(matchCycle(2), 1);
+  assert.equal(matchCycle(3), 2);
+
+  const b = (seq, innings, runs) => ({ seq, innings, over_no: 1, ball_in_over: seq, runs, extra: null, is_wicket: false, batsman: 'Arjun Rao', bowler: 'Neel Kulkarni' });
+  // Innings 1 and 2 are one match: the batter's runs add up.
+  let sb = [b(1, 1, 6), b(2, 2, 4)].reduce((acc, x) => applyBall(acc, x), emptyScoreboard());
+  assert.equal(sb.batting[0].runs, 10);
+  assert.equal(sb.innings_list.length, 2);
+  // Innings 3 starts a new match: figures start again, history does not pile up.
+  sb = applyBall(sb, b(3, 3, 2));
+  assert.equal(sb.batting[0].runs, 2);
+  assert.equal(sb.innings_list.length, 1);
+  assert.equal(sb.innings, 3);
 });

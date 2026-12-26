@@ -236,12 +236,12 @@ export function answerFromFacts(question, facts) {
   if (/top scorer|most runs|highest scorer|best batter/.test(q)) {
     const bat = facts.top_batters?.[0];
     if (!bat) return 'No batter has faced a ball yet.';
-    return `${bat.name} is the top scorer with ${bat.runs} runs off ${bat.balls} balls.`;
+    return `${bat.name} is the top scorer in this match with ${bat.runs} runs off ${bat.balls} balls.`;
   }
   if (/most wickets|top wicket|best bowler/.test(q)) {
     const bowl = facts.top_bowlers?.[0];
     if (!bowl) return 'No bowler has taken a wicket yet.';
-    return `${bowl.name} has the most wickets: ${bowl.wickets} for ${bowl.runs} runs.`;
+    return `${bowl.name} has the most wickets in this match: ${bowl.wickets} for ${bowl.runs} runs.`;
   }
   if (/last ball|previous ball|recent ball/.test(q)) {
     const ball = facts.last_balls?.[facts.last_balls.length - 1];

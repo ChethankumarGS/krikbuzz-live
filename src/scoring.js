@@ -4,6 +4,14 @@
 
 export const BUCKETS = ['0-5', '6-10', '11+'];
 export const OVERS_PER_INNINGS = 5;
+// A demo "match" is two innings. Batting and bowling figures are per match, so
+// they reset when a new match starts; without this the demo accumulates
+// session totals that read like fake data (8,000-run batters).
+export const INNINGS_PER_MATCH = 2;
+
+export function matchCycle(innings) {
+  return Math.ceil(innings / INNINGS_PER_MATCH);
+}
 
 // The over a fan can still predict: the one that has not started. While an over
 // is in progress that is the following over; after the last over of an innings
@@ -75,11 +83,18 @@ function upsert(list, name, initial) {
 // One delivery folded into the scoreboard. This is the only place that mutates
 // a scoreboard, so the incremental live path and a full rebuild cannot drift.
 export function applyBall(scoreboard, ball) {
+  let base = scoreboard;
+  const cycle = matchCycle(ball.innings);
+  const sameMatch = scoreboard.innings_list.some((i) => matchCycle(i.innings) === cycle);
+  if (!sameMatch) {
+    // First ball of a new match: start the figures again.
+    base = { ...scoreboard, innings_list: [], batting: [], bowling: [] };
+  }
   const sb = {
-    ...scoreboard,
-    innings_list: scoreboard.innings_list.map((i) => ({ ...i })),
-    batting: scoreboard.batting.map((b) => ({ ...b })),
-    bowling: scoreboard.bowling.map((b) => ({ ...b })),
+    ...base,
+    innings_list: base.innings_list.map((i) => ({ ...i })),
+    batting: base.batting.map((b) => ({ ...b })),
+    bowling: base.bowling.map((b) => ({ ...b })),
   };
 
   let innings = sb.innings_list.find((i) => i.innings === ball.innings);
